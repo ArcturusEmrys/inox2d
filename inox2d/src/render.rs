@@ -182,7 +182,7 @@ impl RenderCtx {
 				let (dynamic_deform, translate_children) = if let Some(mg) = world.get::<MeshGroup>(ancestor) {
 					(mg.dynamic && !found_dynamic, mg.translate_children)
 				} else {
-					continue;
+					break;
 				};
 
 				// We should only use the closest dynamic deform
