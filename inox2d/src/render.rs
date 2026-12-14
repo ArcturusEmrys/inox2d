@@ -180,31 +180,30 @@ impl RenderCtx {
 
 			while ancestor != nodes.root_node_id {
 				let (dynamic_deform, translate_children) = if let Some(mg) = world.get::<MeshGroup>(ancestor) {
-					(mg.dynamic && !found_dynamic, mg.translate_children) // TODO: mg.translate_children gets stored as FALSE for nodes that had it TRUE on the INX
+					(mg.dynamic && !found_dynamic, mg.translate_children)
 				} else {
-					// Meshes can impose a deform on their children anyway
-					(world.get::<Mesh>(ancestor).is_some(), false)
+					continue;
 				};
 
 				// We should only use the closest dynamic deform
 				if dynamic_deform {
 					found_dynamic = true;
 				}
-
-				if dynamic_deform || translate_children {
-					// We need to calculate a testing mask for all our parent
-					// deform meshes.
-					if world.get::<MeshBitMask>(ancestor).is_none() {
-						world.add(ancestor, MeshBitMask::new(world.get::<Mesh>(ancestor).unwrap()));
+				
+				// We need to calculate a testing mask for all our parent
+				// deform meshes.
+				if world.get::<MeshBitMask>(ancestor).is_none() {
+					if let Some(mesh) = world.get::<Mesh>(ancestor) {
+						world.add(ancestor, MeshBitMask::new(mesh));
 					}
+				}
 
-					if let Some(deform_stack) = world.get_mut::<DeformStack>(node.uuid) {
-						deform_stack.push(
-							DeformSource::MeshGroup(ancestor),
-							Deform::Source(tf_matrix, dynamic_deform, translate_children),
-						);
-						break;
-					}
+				if let Some(deform_stack) = world.get_mut::<DeformStack>(node.uuid) {
+					deform_stack.push(
+						DeformSource::MeshGroup(ancestor),
+						Deform::Source(tf_matrix, dynamic_deform, translate_children),
+					);
+					break;
 				}
 
 				if let Some(transform_store) = world.get::<TransformStore>(ancestor) {

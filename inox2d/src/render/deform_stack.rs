@@ -144,7 +144,11 @@ impl DeformStack {
 						}
 
 						// Also, MeshGroups translate their children, too.
-						if translate_children {
+						// NOTE: This is to replicate a logic bug in Inochi2D
+						// where the translate children filter applies for all
+						// MeshGroups that either have the flag enabled, or are
+						// Drawable. Hint: they're all drawable.
+						if translate_children || true {
 							let translation_deform = if let Some(target_xform) = node_comps.get::<TransformStore>(uuid)
 							{
 								let translation_fake_mesh = Mesh {
