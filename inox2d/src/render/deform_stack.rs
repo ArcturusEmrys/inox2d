@@ -83,10 +83,6 @@ impl DeformStack {
 						let DeformSource::MeshGroup(source_node) = src else {
 							panic!("Source deform application through params is not supported (or meaningful)");
 						};
-
-						let Some(result_mesh) = node_comps.get::<Mesh>(uuid) else {
-							continue;
-						};
 						let Some(foreign_mesh) = node_comps.get::<Mesh>(*source_node) else {
 							continue;
 						};
@@ -133,14 +129,16 @@ impl DeformStack {
 						}
 
 						if is_dynamic {
-							foreign_mesh_combine(
-								foreign_mesh,
-								foreign_deform,
-								node_comps.get::<MeshBitMask>(*source_node).unwrap(),
-								result_mesh,
-								reverse_matrix,
-								my_deform,
-							);
+							if let Some(result_mesh) = node_comps.get::<Mesh>(uuid) {
+								foreign_mesh_combine(
+									foreign_mesh,
+									foreign_deform,
+									node_comps.get::<MeshBitMask>(*source_node).unwrap(),
+									result_mesh,
+									reverse_matrix,
+									my_deform,
+								);
+							}
 						}
 
 						// Also, MeshGroups translate their children, too.
