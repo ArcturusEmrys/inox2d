@@ -166,7 +166,7 @@ impl DeformStack {
 									&mut translation_deform,
 								);
 
-								target_xform.relative.translation - Vec3::from((translation_deform[0], 0.0))
+								target_xform.relative.translation + Vec3::from((translation_deform[0], 0.0))
 							} else {
 								Vec3::ZERO
 							};
