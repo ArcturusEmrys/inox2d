@@ -54,6 +54,7 @@ pub(crate) fn foreign_mesh_combine(
 	result_mesh: &Mesh,
 	result_to_foreign: Mat4,
 	result: &mut [Vec2],
+	offset: Vec2,
 ) {
 	if result_mesh.vertices.len() != result.len() {
 		panic!("Trying to combine a foreign mesh deformation with wrong dimensions.");
@@ -87,7 +88,7 @@ pub(crate) fn foreign_mesh_combine(
 		let deforms = deform_by_parent_triangle(&decompose_matrix, triangle[0], &triangle_deforms, verts.iter());
 
 		for (vert_index, deform) in vert_indexes.into_iter().zip(deforms) {
-			result[*vert_index] += deform;
+			result[*vert_index] += deform + offset;
 		}
 	}
 }

@@ -128,6 +128,34 @@ impl DeformStack {
 							continue;
 						}
 
+						// MeshGroups translate their children.
+						// Inochi2D gates this behind the Transform Children
+						// checkbox, except it's that OR is Drawable...
+						// and it turns out all MeshGroups are Drawables sooo
+						let translation_deform = if let Some(target_xform) = node_comps.get::<TransformStore>(uuid) {
+							let translation_fake_mesh = Mesh {
+								vertices: vec![target_xform.relative.translation.xy()],
+								uvs: vec![],
+								indices: vec![],
+								origin: Vec2::ZERO,
+							};
+							let mut translation_deform = vec![Vec2::ZERO];
+
+							foreign_mesh_combine(
+								foreign_mesh,
+								foreign_deform,
+								node_comps.get::<MeshBitMask>(*source_node).unwrap(),
+								&translation_fake_mesh,
+								reverse_matrix,
+								&mut translation_deform,
+								Vec2::ZERO,
+							);
+
+							Vec3::from((translation_deform[0], 0.0))
+						} else {
+							Vec3::ZERO
+						};
+
 						if is_dynamic {
 							if let Some(result_mesh) = node_comps.get::<Mesh>(uuid) {
 								foreign_mesh_combine(
@@ -137,43 +165,13 @@ impl DeformStack {
 									result_mesh,
 									reverse_matrix,
 									my_deform,
+									translation_deform.xy() * -1.0,
 								);
 							}
 						}
 
-						// Also, MeshGroups translate their children, too.
-						// NOTE: This is to replicate a logic bug in Inochi2D
-						// where the translate children filter applies for all
-						// MeshGroups that either have the flag enabled, or are
-						// Drawable. Hint: they're all drawable.
-						if translate_children || true {
-							let translation_deform = if let Some(target_xform) = node_comps.get::<TransformStore>(uuid)
-							{
-								let translation_fake_mesh = Mesh {
-									vertices: vec![target_xform.relative.translation.xy()],
-									uvs: vec![],
-									indices: vec![],
-									origin: Vec2::ZERO,
-								};
-								let mut translation_deform = vec![Vec2::ZERO];
-
-								foreign_mesh_combine(
-									foreign_mesh,
-									foreign_deform,
-									node_comps.get::<MeshBitMask>(*source_node).unwrap(),
-									&translation_fake_mesh,
-									reverse_matrix,
-									&mut translation_deform,
-								);
-
-								target_xform.relative.translation + Vec3::from((translation_deform[0], 0.0))
-							} else {
-								Vec3::ZERO
-							};
-
-							if let Some(target_xform) = node_comps.get_mut::<TransformStore>(uuid) {
-								target_xform.relative.translation = translation_deform;
-							}
+						if let Some(target_xform) = node_comps.get_mut::<TransformStore>(uuid) {
+							target_xform.relative.translation += translation_deform;
 						}
 					}
 				}
@@ -205,11 +203,6 @@ impl DeformStack {
 				let DeformSource::MeshGroup(_source_node) = src else {
 					panic!("Source deform application through params is not supported (or meaningful)");
 				};
-
-				if !is_dynamic && !translate_children {
-					//If both options are disabled, the deform does nothing so don't process it.
-					return;
-				}
 
 				self.stack
 					.entry(src)
