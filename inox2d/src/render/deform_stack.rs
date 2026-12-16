@@ -128,50 +128,24 @@ impl DeformStack {
 							continue;
 						}
 
-						// MeshGroups translate their children.
-						// Inochi2D gates this behind the Transform Children
-						// checkbox, except it's that OR is Drawable...
-						// and it turns out all MeshGroups are Drawables sooo
-						let translation_deform = if let Some(target_xform) = node_comps.get::<TransformStore>(uuid) {
-							let translation_fake_mesh = Mesh {
-								vertices: vec![target_xform.relative.translation.xy()],
-								uvs: vec![],
-								indices: vec![],
-								origin: Vec2::ZERO,
-							};
-							let mut translation_deform = vec![Vec2::ZERO];
-
+						if let Some(result_mesh) = node_comps.get::<Mesh>(uuid) {
 							foreign_mesh_combine(
 								foreign_mesh,
 								foreign_deform,
 								node_comps.get::<MeshBitMask>(*source_node).unwrap(),
-								&translation_fake_mesh,
+								result_mesh,
 								reverse_matrix,
-								&mut translation_deform,
-								Vec2::ZERO,
+								my_deform,
+								is_dynamic,
 							);
-
-							Vec3::from((translation_deform[0], 0.0))
-						} else {
-							Vec3::ZERO
-						};
-
-						if is_dynamic {
-							if let Some(result_mesh) = node_comps.get::<Mesh>(uuid) {
-								foreign_mesh_combine(
-									foreign_mesh,
-									foreign_deform,
-									node_comps.get::<MeshBitMask>(*source_node).unwrap(),
-									result_mesh,
-									reverse_matrix,
-									my_deform,
-									translation_deform.xy() * -1.0,
-								);
-							}
 						}
 
+						let source_xform = node_comps.get::<TransformStore>(*source_node).cloned().unwrap();
+
 						if let Some(target_xform) = node_comps.get_mut::<TransformStore>(uuid) {
-							target_xform.relative.translation += translation_deform;
+							if is_dynamic {
+								target_xform.relative = source_xform.relative.clone();
+							}
 						}
 					}
 				}
