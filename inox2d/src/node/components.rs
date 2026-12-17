@@ -23,8 +23,13 @@ use crate::texture::TextureId;
 
 /// If has this as a component, the node should composite all children
 ///
-/// Empty as only a marker, zsorted children list constructed later on demand
-pub struct Composite {}
+/// A zsorted descendant list is constructed later on demand and stored in the
+/// CompositeRenderCtx component for rendering.
+pub struct Composite {
+	/// Whether or not MeshGroup deforms are allowed to apply to children of
+	/// this Composite.
+	pub propagate_meshgroup: bool,
+}
 
 /* --- DRAWABLE --- */
 
@@ -226,6 +231,11 @@ pub struct Mesh {
 pub struct MeshGroup {
 	pub dynamic: bool,
 	pub translate_children: bool,
+}
+
+/// Temporary storage space for a MeshGroup's deform.
+pub struct MeshGroupDeform {
+	pub deform: Vec<Vec2>,
 }
 
 /* --- DEFORM STACK --- */

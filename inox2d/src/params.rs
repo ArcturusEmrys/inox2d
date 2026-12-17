@@ -338,12 +338,31 @@ impl ParamCtx {
 	}
 
 	/// Modify components as specified by all params. Must be called ONCE per frame.
+	#[cfg(not(feature = "rayon"))]
+	pub(crate) fn apply(&self, params: &HashMap<String, Param>, nodes: &InoxNodeTree, comps: &mut World) {
+		// a correct implementation should not care about the order of `.apply()`
+		for (param_name, val) in self.values.iter() {
+			// TODO: a correct implementation should not fail on param value (0, 0)
+			if *val != Vec2::ZERO {
+				params
+					.get(param_name)
+					.unwrap()
+					.apply(*val, nodes, &mut comps.as_partition());
+			}
+		}
+	}
+
+	/// Modify components as specified by all params. Must be called ONCE per frame.
+	#[cfg(feature = "rayon")]
 	pub(crate) fn apply(&self, params: &HashMap<String, Param>, nodes: &InoxNodeTree, comps: &mut World) {
 		let mut bindings_bucket = HashSet::new();
 
-		for (param_name, _val) in self.values.iter() {
-			for node in params.get(param_name).unwrap().iter_bindings().map(|b| b.node) {
-				bindings_bucket.insert(node);
+		for (param_name, val) in self.values.iter() {
+			// TODO: a correct implementation should not fail on param value (0, 0)
+			if *val != Vec2::ZERO {
+				for node in params.get(param_name).unwrap().iter_bindings().map(|b| b.node) {
+					bindings_bucket.insert(node);
+				}
 			}
 		}
 
