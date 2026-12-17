@@ -343,12 +343,10 @@ impl ParamCtx {
 		// a correct implementation should not care about the order of `.apply()`
 		for (param_name, val) in self.values.iter() {
 			// TODO: a correct implementation should not fail on param value (0, 0)
-			if *val != Vec2::ZERO {
-				params
-					.get(param_name)
-					.unwrap()
-					.apply(*val, nodes, &mut comps.as_partition());
-			}
+			params
+				.get(param_name)
+				.unwrap()
+				.apply(*val, nodes, &mut comps.as_partition());
 		}
 	}
 
@@ -359,10 +357,8 @@ impl ParamCtx {
 
 		for (param_name, val) in self.values.iter() {
 			// TODO: a correct implementation should not fail on param value (0, 0)
-			if *val != Vec2::ZERO {
-				for node in params.get(param_name).unwrap().iter_bindings().map(|b| b.node) {
-					bindings_bucket.insert(node);
-				}
+			for node in params.get(param_name).unwrap().iter_bindings().map(|b| b.node) {
+				bindings_bucket.insert(node);
 			}
 		}
 
